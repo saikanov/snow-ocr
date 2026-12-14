@@ -91,4 +91,14 @@ describe("fusePage", () => {
     const blocks = fusePage({ blocks: [unread(0), unread(20), para(r(0, 40, 400, 60), [line("use induction on k.", r(0, 40, 400, 60))])], rotated: false, indra: [], paddleConfidence: new Map() });
     expect(toMarkdown(blocks)).toBe("use induction on $k$.");
   });
+
+  test("an equation number beside a formula goes into the formula", () => {
+    const blocks = fusePage({
+      blocks: [{ kind: "formula", box: r(100, 100, 400, 140), latex: "x" }, para(r(500, 110, 540, 130), [line("(7)", r(500, 110, 540, 130))])],
+      rotated: false,
+      indra: [],
+      paddleConfidence: new Map(),
+    });
+    expect(toMarkdown(blocks)).toBe("$$\nx \\tag{7}\n$$");
+  });
 });

@@ -2515,3 +2515,50 @@ page prints:
 
 Adopted at 1 word only. The real reader on the Mac: `ikea` 0.000 to 0.947,
 `blank` 0.000 to 0.737; `guide` prints a page number, so it does not fire.
+
+## 2026-12-14, correction: where scan words go
+
+The section above says the scan loss is "mostly text that no block holds".
+That is wrong. Model B's review (`bench/reviews/model-b-feedback.md`) splits
+the 6,971 missing words on the 112 ParseBench scans four ways (F1 gain when
+that part alone is repaired):
+
+| Part | Words | Share of reference | Page-points |
+|---|---|---|---|
+| Printed, then removed by the scorer's `$...$` rule | 2,434 (all on `paper8col`) | 5.5% | 0.23 |
+| Held back as furniture | 773 | 1.7% | 1.59 |
+| Misread (a quarter of the letters, up to pairing by count) | 952 to 1,938 | 2.1% to 4.4% | 2.02 to 4.03 |
+| No output word to pair with | 1,826 to 2,812 | 4.1% to 6.3% | 2.77 to 3.86 |
+
+On `paper8col` Indra reads 7,715 words line by line for 7,020 reference
+words; literal `$` signs pair across the page and the scorer keeps 4,411.
+Misread and unread words are about the same size, so neither the 12-12
+reading (recognizers) nor the 12-14 reading (detection) holds.
+
+## 2026-12-14, equation numbers (adopted) and mid-page furniture (rejected)
+
+Paddle's layout reads an equation number, "(3.62)", as its own region beside
+the formula, and it printed as a stray paragraph. Now fusion moves a number
+on a formula's rows into that formula as `\tag{}` (`tagEquationNumbers`,
+src/fusion/equation-numbers.ts). A formula with two numbers, or with a tag
+already, keeps them as text. Scored on the saved fused pages with the real
+function (every saved page reproduces byte for byte before the change):
+
+| Set | Pages changed | Up | Down | Page-points |
+|---|---|---|---|---|
+| DocParsingBench | 25 | 19 | 0 | +0.200 |
+| Development half | 29 | 13 | 12 | +0.050 |
+| Held-out | 16 | 5 | 8 | -0.027 |
+| Originals | 6 | 2 | 2 | -0.007 |
+| ParseBench | 0 | | | 0 |
+
+At Benchmars' page counts: +0.20 x 390/379 + (0.050 - 0.027 - 0.007) x
+747/504 = +0.206 + 0.024 = +0.23. OmniDocBench's references are mixed
+(slides of `PPT_ch7` keep the number as text); DocParsingBench's keep it in
+the formula.
+
+Mid-page furniture (Model B's proposal 2): print a furniture block outside
+the top and bottom 10% of the page. Simulated on saved pages: ParseBench
++0.34 (26 up, 1 down), DocParsingBench +0.27 (9 up, 41 down), development
+half +0.06, held-out -0.01. Rejected: the halves disagree in sign, and
+DocParsingBench's sum comes from 9 pages against 41 that lose.

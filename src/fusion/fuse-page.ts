@@ -7,6 +7,7 @@ import { splitInlineMath } from "../page/segments.ts";
 import { repairSegment } from "../page/text-repairs.ts";
 import type { Block, Segment } from "../page/types.ts";
 import { boundingRect } from "./geometry.ts";
+import { tagEquationNumbers } from "./equation-numbers.ts";
 import { partnerLine, type PlacedLine } from "./match-lines.ts";
 import { DENSE_MATH_MIN_FORMULAS, joinComparisons, MATH_PAGE_MIN_FORMULAS, splitDenseMath, splitMathVariables } from "./math-variables.ts";
 import { fixWordBreaks } from "./word-breaks.ts";
@@ -55,7 +56,7 @@ export function fusePage({ blocks, rotated, indra, paddleConfidence }: FusionInp
   const formulas = formulaCount(blocks, indra);
   const mathPage = formulas >= MATH_PAGE_MIN_FORMULAS, denseMath = formulas >= DENSE_MATH_MIN_FORMULAS;
   const canCompare = !rotated && indra.length > 0;
-  return blocks.map((block) => {
+  const fused = blocks.map((block) => {
     if (!("lines" in block)) return block;
     let lines = block.lines;
 
@@ -101,4 +102,5 @@ export function fusePage({ blocks, rotated, indra, paddleConfidence }: FusionInp
 
     return { ...block, lines };
   });
+  return tagEquationNumbers(fused);
 }
