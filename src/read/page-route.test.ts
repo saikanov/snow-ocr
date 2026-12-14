@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Page as IndraPage } from "ppu-indra-ocr";
-import { indraIsEnough, paddleCannotRead } from "./page-route.ts";
+import { figureHoldsText, indraIsEnough, paddleCannotRead } from "./page-route.ts";
 
 const pageOf = (lines: { text: string; conf: number }[], labels: string[] = ["Text"]) =>
   ({ lines: lines.map((l) => ({ ...l, box: [0, 0, 1, 1] })), blocks: labels.map((label) => ({ label, bbox: [0, 0, 1, 1] })) }) as unknown as IndraPage;
@@ -35,5 +35,25 @@ describe("paddleCannotRead", () => {
   });
   test("a page with digits only", () => {
     expect(paddleCannotRead(pageOf([{ text: "2024 12 31", conf: 0.99 }]))).toBe(false);
+  });
+});
+
+describe("figureHoldsText", () => {
+  // A 1000 x 1000 page; Indra lines at [x0, y0, x1, y1].
+  const placed = (lines: { text: string; box: number[] }[]) => ({ lines: lines.map((l) => ({ ...l, conf: 0.99 })), blocks: [] }) as unknown as IndraPage;
+  const chart = { x0: 100, y0: 100, x1: 500, y1: 400 };
+  const chartText = placed([{ text: "Luminance 100 0.01 50", box: [120, 120, 300, 140] }, { text: "Digital Driving Level", box: [120, 360, 400, 380] }]);
+
+  test("a figure whose lines hold five words or more", () => {
+    expect(figureHoldsText([chart], chartText, 1000, 1000)).toBe(true);
+  });
+  test("a figure with four words in it", () => {
+    expect(figureHoldsText([chart], placed([{ text: "Ambient Light 0 50", box: [120, 120, 300, 140] }]), 1000, 1000)).toBe(false);
+  });
+  test("words outside every figure do not count", () => {
+    expect(figureHoldsText([chart], placed([{ text: "Slide provided by David Clunie today", box: [120, 600, 600, 620] }]), 1000, 1000)).toBe(false);
+  });
+  test("a figure that covers most of the page prints its text, so it does not count", () => {
+    expect(figureHoldsText([{ x0: 0, y0: 0, x1: 1000, y1: 900 }], chartText, 1000, 1000)).toBe(false);
   });
 });

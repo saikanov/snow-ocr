@@ -178,3 +178,39 @@ export function paddleBlocksWithConfidence(result: DocumentResult, width: number
 export function paddleBlocks(result: DocumentResult, width: number, height: number): Block[] {
   return paddleBlocksWithConfidence(result, width, height).blocks;
 }
+
+/** Layout labels that ppu-paddle-ocr assembles into figure blocks. */
+const FIGURE_LABELS: ReadonlySet<string> = new Set(["image", "chart", "seal"]);
+
+/** Thrown from the text-lines hook to stop the pipeline once the layout is known. */
+class LayoutRead extends Error {}
+
+/**
+ * The figure regions of Paddle's layout on `canvas`, without reading the
+ * page's text. On the Mac's CPU this costs about 480 ms of the 580 ms the
+ * full assisted pass takes (bench/RESULTS.md, "Figures on pages Indra reads
+ * alone"). The page is not turned or flattened, so the boxes are in
+ * `canvas`'s pixels.
+ */
+// ponytail: stops the pipeline by throwing from the textLines hook, because
+// ppu-paddle-ocr exports no layout-only call; a layout call in ppu removes the throw.
+export async function figureRegions(paddle: PaddleOcrService, canvas: Canvas): Promise<Rect[]> {
+  let regions: Rect[] | null = null;
+  try {
+    await paddle.recognizeDocument(canvas as never, {
+      unwarp: false,
+      orientation: false,
+      formulas: false,
+      tables: false,
+      textLines: async (page) => {
+        if (!page.sameFrame) throw new Error("Paddle's layout ran on another frame than the page");
+        regions = page.regions.filter((r) => FIGURE_LABELS.has(r.label)).map((r) => rectOf(r.box));
+        throw new LayoutRead();
+      },
+    });
+  } catch (err) {
+    if (!(err instanceof LayoutRead)) throw err;
+  }
+  if (regions === null) throw new Error("Paddle's pipeline ended before its layout");
+  return regions;
+}

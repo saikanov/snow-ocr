@@ -2616,3 +2616,42 @@ lines of 0.5 confidence or more, with 2 or more letters or digits):
 
 `scanbook`'s missing footnotes are not in Indra's lines, so recovery cannot
 print them; the gain is `impossible` alone (0.028 to 0.054).
+
+## 2026-12-14, figures on pages Indra reads alone (adopted)
+
+Indra's layout has no figure label, so on a page Indra reads alone it
+prints a chart's ticks, legends and labels as body text. OmniDocBench's
+references leave that text out. Model B's proposal 1: such a page goes to
+fusion, where Paddle's layout finds the figure and its text is held back.
+
+Now a page Indra reads well enough (`indraIsEnough`) first gets Paddle's
+layout alone (`figureRegions`, src/engines/paddle.ts). It goes to fusion
+when Indra's lines in image, chart or seal regions hold 5 words or more
+(`figureHoldsText`, src/read/page-route.ts). Measured on the Mac on the 502
+local pages that 1.1.0 read with Indra alone, each read as routed, forced
+through fusion, and with the gate:
+
+| Gate | Development half | Held-out | ParseBench | DocParsingBench | Originals | Site |
+|---|---|---|---|---|---|---|
+| Fuse every page | +0.49 | -0.70 | -0.44 | -0.20 | +0.01 | -0.89 |
+| Held-back figure text, 1 word or more | +0.59 | +0.18 | +0.00 | -0.12 | 0 | +1.01 |
+| 5 words or more (adopted) | +0.59 | +0.17 | +0.01 | -0.10 | 0 | +1.01 |
+| 10 words or more | +0.53 | +0.16 | +0.03 | -0.05 | 0 | +0.99 |
+| The real reader at 5 words | +0.585 (7 pages, 4 up 1 down) | +0.165 (4, 3 up 0 down) | -0.040 (8, 2 up 3 down) | -0.102 (7, 3 up 4 down) | 0 | +0.97 |
+
+Site: development half, held-out and originals x 747/504, ParseBench x
+420/461, DocParsingBench x 390/379. The real reader sent 26 pages to
+fusion; each printed the same Markdown as the forced fusion, and the other
+476 printed the same as before.
+
+One slide (`PPT_B14_Claeys`, a monitor curve) holds +0.38 of the
+development half's gain; without it the gate gives +0.46. Both halves
+gain. DocParsingBench loses on four picture books, where the reference
+counts the text in speech bubbles.
+
+Time on the Mac's CPU: Paddle up to its layout takes about 480 ms of the
+580 ms of a full assisted pass, so the gate stops there (by a throw from
+the text-lines hook; ppu-paddle-ocr has no layout-only call). The 502
+pages went from 994 to 1,520 ms on average (+52.9%). They are 15.6% of
+all page time in the r14 runs, so the reader is about 0.156 x 0.529 =
+8.3% slower in all.

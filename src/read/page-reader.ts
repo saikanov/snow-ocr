@@ -5,11 +5,11 @@ import type { IndraOcrService, Page as IndraPage } from "ppu-indra-ocr";
 import type { DocumentResult, PaddleOcrService } from "ppu-paddle-ocr";
 import type { ReadMode } from "../device/profile.ts";
 import { detectLines, uprightTurn, indraBlocks, indraPlacedLines, medianLineHeight, MIN_TILT_DEGREES, openIndra, TINY_PRINT_PX, untilted, upscale } from "../engines/indra.ts";
-import { lazyStages, openPaddle, paddleBlocksWithConfidence, stagesOf, type PaddleStages } from "../engines/paddle.ts";
+import { figureRegions, lazyStages, openPaddle, paddleBlocksWithConfidence, stagesOf, type PaddleStages } from "../engines/paddle.ts";
 import { installIndraAssist, type AssistedPaddle } from "../engines/indra-assist.ts";
 import { DENSE_LONG_SIDE, hasMergedLines } from "../engines/dense-print.ts";
 import { FLATTENING, flattenIfBent } from "./page-curl.ts";
-import { indraIsEnough, paddleCannotRead } from "./page-route.ts";
+import { figureHoldsText, indraIsEnough, paddleCannotRead } from "./page-route.ts";
 import { turnedByIndra, turnedIfSideways } from "./sideways.ts";
 import { rereadSparseBlocks } from "./sparse-block.ts";
 import type { EngineSession, GpuProvider } from "../engines/session.ts";
@@ -152,9 +152,19 @@ async function readUpright(e: Engines, canvas: Canvas, indra: IndraPage, paddleR
     timings.total = since(t0);
     return { blocks: scaledBlocks(fused.blocks, 1 / 2), markdown: toMarkdown(fused.blocks), source: "fusion-upscaled", rotation: fused.rotation + tilt, width, height, timings };
   }
-  if (e.mode === "quick" || (!paddleResult && (indraIsEnough(indra) || paddleCannotRead(indra)))) {
+  if (e.mode === "quick" || (!paddleResult && paddleCannotRead(indra))) {
     timings.total = since(t0);
     return indraPage(indra, "indra", 1, tilt, width, height, timings);
+  }
+  if (!paddleResult && indraIsEnough(indra)) {
+    // A chart's text, which Indra prints as body text, sends the page to fusion (page-route.ts).
+    t = performance.now();
+    const chartText = figureHoldsText(await figureRegions(e.paddle, canvas), indra, width, height);
+    timings.figureCheck = since(t);
+    if (!chartText) {
+      timings.total = since(t0);
+      return indraPage(indra, "indra", 1, tilt, width, height, timings);
+    }
   }
   const fused = await fusedBlocks(e, canvas, indra, paddleResult, timings, detLongSide, turned);
   timings.total = since(t0);
