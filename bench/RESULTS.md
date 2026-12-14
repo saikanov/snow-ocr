@@ -2738,3 +2738,19 @@ against the floor:
 
 The floor stays. Paddle's and Indra's confidences are not on one scale:
 Indra is often sure of a wrong reading on a degraded scan.
+
+## 2026-12-15, Paddle's own line detector in fusion (rejected)
+
+Fusion gives Paddle Indra's line boxes. On the scan `contrast`, Paddle's
+own detector and recognizer read 84 of the 166 reference words the r15
+Markdown misses (faint gray words between bold ones), but on `scanbook` 3
+of 252 and on `zaposlitve` 29 of 335. Model B's 184 fused pages, read on
+the Mac with Indra's boxes and with Paddle's detector (bench/out/dbnet):
+
+| Variant | Scans (64) | ParseBench (30) | DocParsingBench (30) | Development half (27) | Held-out (30) |
+|---|---|---|---|---|---|
+| Paddle's own detector | -1.781 (18 up, 40 down) | -0.554 | -0.228 | +0.070 | -0.415 |
+| Indra's boxes, plus the words only Paddle's detector printed (estimate) | -0.703 (14 up, 41 down) | -0.511 | -0.332 | -0.348 | -0.177 |
+
+Indra's boxes stay. The words Paddle's detector adds are mostly misreads.
+This also settles Model A's proposal 5.

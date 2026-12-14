@@ -34,3 +34,4 @@ Received from the user. Answer to the prompt in the session scratchpad
 - Proposal 4 (contrast) rejected: -0.09 to -1.50 on 20 scans.
 - Proposal 1 (orphan line recovery) rejected on fused and straightened
   pages: +0.05 and +0.026, controls -0.04.
+- Proposal 5 (Paddle detector fallback) rejected: own detector -1.78 on 64 scans; adding its extra words -0.70, controls -0.18 to -0.51.
