@@ -2562,3 +2562,23 @@ the top and bottom 10% of the page. Simulated on saved pages: ParseBench
 +0.34 (26 up, 1 down), DocParsingBench +0.27 (9 up, 41 down), development
 half +0.06, held-out -0.01. Rejected: the halves disagree in sign, and
 DocParsingBench's sum comes from 9 pages against 41 that lose.
+
+## 2026-12-14, glued and split words (rejected)
+
+Glued words (two reference words printed as one) are worth +1.75 if all
+are repaired, and split words (one reference word printed as two) +1.48
+(Model B's count on the saved runs). Three rules, simulated on the saved
+Markdown of all five sets, in page-points at Benchmars' page counts:
+
+| Rule | ParseBench | DocParsingBench | Development half | Held-out | Originals | Site |
+|---|---|---|---|---|---|---|
+| Join a word hyphenated across two blocks (`pri-` then `mary`) | +0.047 | -0.010 | +0.007 | -0.012 | -0.007 | +0.02 |
+| Join an all-capitals word hyphenated at a line end (`AKU- MULÁTORY`) | +0.034 | -0.001 | -0.007 | -0.002 | +0.011 | +0.03 |
+| Split 1-2 digits off names on a line with 3 or more (`Bijlsma16`) | +0.197 | -0.021 | -0.044 | -0.000 | -0.018 | +0.07 |
+
+The references disagree with each other: OmniDocBench keeps a word split
+across columns as two words, and OmniDocBench and DocParsingBench keep
+author superscripts glued to the name. Most split words on the development
+half are glued in the reference itself (`alinear`, `inuniversities`), so
+no rule should copy them. The superscript rule's ParseBench gain is one
+page (`norman`, +0.178).
