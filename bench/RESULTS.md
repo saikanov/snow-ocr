@@ -2655,3 +2655,31 @@ the text-lines hook; ppu-paddle-ocr has no layout-only call). The 502
 pages went from 994 to 1,520 ms on average (+52.9%). They are 15.6% of
 all page time in the r14 runs, so the reader is about 0.156 x 0.529 =
 8.3% slower in all.
+
+## 2026-12-14, DocParsingBench precision and tables (rejected)
+
+DocParsingBench loses 17.72 page-points to precision (words printed that
+the reference and `reference_extra` lack) and 6.11 to recall. By category:
+manufacturing datasheets 8.52, research papers 3.33, financial reports
+1.50, legal 1.31, English textbooks 1.28. By the block that printed the
+word: tables 6.81 (4,629 words on 132 pages), `other` text 3.59,
+paragraphs 2.11, footnotes 1.41, page-size figures 1.26.
+
+OmniDocBench and DocParsingBench put tables in `reference_extra`, so a
+table's words count for precision only: a table never gains recall there,
+and each word that does not match costs precision. ParseBench counts them.
+
+- Leaving out a whole text role, simulated on the five sets at site
+  counts: `other` -16.26, footnotes -19.81, captions -28.90.
+- Dropping tables whose words are under 20% in the reference (an oracle):
+  DocParsingBench +2.44, held-out +1.12, development half -0.59,
+  ParseBench -1.08.
+- Paddle's table structure score, saved in a run of the 287 local pages
+  with tables: 551 of 563 tables score 0.9 or more, with the same share of
+  words in the reference (0.88) as the rest. It predicts nothing.
+- Dropping tables by their share of empty cells, at site counts: 30%
+  -0.97, 50% +1.45, 70% +0.22. At 50% the gain is four pages
+  (`sop_00086` +0.954, whose reference shows the table as an image; two
+  held-out pages +0.653 and +0.473; `financial_report_00008` +0.180) and
+  ParseBench loses -1.82 on all four of its pages (forms). Rejected: the
+  sign changes with the threshold.
