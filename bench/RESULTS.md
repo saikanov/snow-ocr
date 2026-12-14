@@ -2582,3 +2582,37 @@ author superscripts glued to the name. Most split words on the development
 half are glued in the reference itself (`alinear`, `inuniversities`), so
 no rule should copy them. The superscript rule's ParseBench gain is one
 page (`norman`, +0.178).
+
+## 2026-12-14, contrast normalization and line recovery on straightened scans (rejected)
+
+Contrast (Model B's proposal 4), on the 20 ParseBench scans with the most
+misread words and 3 clean scans, the 1.1.0 reader on the Mac. The image is
+adjusted before both engines read it. Sum of F1 change against the same run
+without adjustment:
+
+| Variant | 20 scans | 3 clean scans |
+|---|---|---|
+| Stretch the 1st to 99th luminance percentile to full range | -0.091 | 0 |
+| Gray, then stretch | -0.135 | 0 |
+| Stretch, then gamma 1.5 (darker mid-tones) | -1.497 | 0 |
+
+Most of these scans already span the full range, so the stretch changes
+little; gamma breaks `mariage` (0.742 to 0.016) and `3rd`. The page named
+`contrast` loses faint gray words between bold ones, which a global stretch
+does not reach (0.665 to 0.669).
+
+Line recovery: Model B measured Indra lines that no block covers on 168
+pages read in one frame (+0.05 on scans, 0 on controls). The 11 scans the
+reader straightened were left out, because Indra reads those again after
+the turn. Run on them with the lines from the final frame (paragraphs for
+lines of 0.5 confidence or more, with 2 or more letters or digits):
+
+| Group | Pages | Sum | Up | Down |
+|---|---|---|---|---|
+| Straightened scans | 11 | +0.026 | 1 | 0 |
+| ParseBench controls | 30 | 0 | 0 | 0 |
+| DocParsingBench controls | 30 | -0.030 | 0 | 2 |
+| Development-half controls | 30 | -0.009 | 0 | 2 |
+
+`scanbook`'s missing footnotes are not in Indra's lines, so recovery cannot
+print them; the gain is `impossible` alone (0.028 to 0.054).
