@@ -2775,3 +2775,23 @@ neither, so each word of those scripts falls apart into one-letter pieces
 that no reference holds. The rest is the French word "à" (82 times on 13
 pages). Leaving them out of the Markdown would delete parts of words that
 were read correctly, so the output would be wrong for its readers.
+
+## 2026-12-15, the worst pages of r15 (no reader bug found)
+
+The 1,344 scored pages of r15 lose 107.9 page-points at site counts. The
+largest single-page losses, and their causes:
+
+| Page | F1 | Cause |
+|---|---|---|
+| dev `newspaper_Chicago Tribune_0801..._page_019` | 0.192 | The blocks hold the page; the scorer's `$...$` rule removes the text between prices ("$2,656.70") across lines, so the Markdown scores 251 words for 1,248 |
+| heldout and dev `PPT_session 10_page_022`, `_023` | 0.222, 0.262 | Tables whose words the reference keeps only in `reference_extra` (see "DocParsingBench precision and tables") |
+| heldout `page-1f9a7efa-...` | 0.282 | The local image has a white box over the form's body; the reference reads text the image does not show |
+| dpb `sop_00086` | 0.046 | The reference shows the table as an image (2 words) |
+| dpb `education_math_00055` | 0.074 | The reference is LaTeX, which the scorer removes (3 words left); we print the arithmetic as text |
+| pb `note`, `guide`, `2col`, `code`, `pwc`, `json` | 0 to 0.09 | Held-back text, a white local image, and references without code or tables (2026-12-14) |
+| pb `answer` | 0.175 | An answer key of one-letter answers; ParseBench's references hold no one-character words |
+| dev `PPT_CalculusReview_page_009` | 0.400 | Axis ticks of a plot printed as text; 9 reference words |
+| dev `scihub_jp.2017.29.pdf_0` | 0.511 | The reference holds 312 of the page's words; we print 875 |
+
+None of these is a reading error the reader could fix without copying one
+benchmark's conventions at the cost of another's.
