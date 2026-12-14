@@ -2416,3 +2416,32 @@ holds the OmniDocBench gain (`PPT_B14...page_010`, +0.38, chart text);
 without it the net is about -1.0. The Indra-route pages read at about half
 the speed (62 to 33 pages per minute on the development half's sample).
 Not adopted; the NakaNino run of it is not needed.
+
+## 2026-12-14, ppu-paddle-ocr 6.12.0 (adopted) and photos without flattening (rejected)
+
+ppu-paddle-ocr 6.12.0 reads vertical Chinese and Japanese and short
+vertical lines, and returns `detect()` boxes in reading order. snow-ocr
+does not call `detect()`. NakaNino read seven sets with snow-ocr 1.1.0,
+first with 6.11.0 (`r13-*`), then with 6.12.0 (`r14-*`):
+
+| Set | Pages | F1, both versions | Output files that differ |
+|---|---|---|---|
+| ParseBench | 461 | 0.8823 | 0 |
+| OmniDocBench development half | 249 | 0.9255 | 0 |
+| DocParsingBench | 384 | 0.9241 | 0 |
+| 175 held-out | 175 | 0.9556 | 0 |
+| original 86 | 86 | 0.9511 | 0 |
+| DocUNet photos | 130 | 0.8512 | 0 |
+| DocUNet photos, turned | 126 | 0.8480 | 0 |
+
+The output is the same, byte for byte, on all 1,611 pages. The second
+run took less time (development half 2,649 s to 1,756 s), but Indra, which
+did not change, also took less (1,136 s to 542 s). The machine was busier
+during the first run, so the time difference is not from 6.12.0.
+
+Photos without flattening (`r12-*-noflat`, an experiment switch that was
+not committed): on the 130 photos the mean F1 falls from 0.8512 to 0.5835
+(-34.8 page-points). The bend check flattens 112 of them. Only 9 of the
+112 read as well without flattening; skipping those 9 would save 13 s of
+905 s (1.4%). A missed photo costs about 0.34. A rule that skips
+flattening is not worth it, and the bend signal pass was stopped.
