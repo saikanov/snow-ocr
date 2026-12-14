@@ -2683,3 +2683,25 @@ and each word that does not match costs precision. ParseBench counts them.
   held-out pages +0.653 and +0.473; `financial_report_00008` +0.180) and
   ParseBench loses -1.82 on all four of its pages (forms). Rejected: the
   sign changes with the threshold.
+
+## 2026-12-14, the three changes together (`r15`, Mac)
+
+`figure-gate` (empty pages print held-back text, equation numbers as
+`\tag{}`, the figure gate) on all five local sets on the Mac CPU
+(`OUT=nn/r15-<set> BLOCKS=1 GPU=0 bun bench/run-sdk.ts document`),
+against 1.1.0 on NakaNino (`r14`). Pages are split into those a change
+touched (an empty page that now prints, a `\tag{}`, or a page the gate
+sent to fusion) and the rest, whose difference is the two machines:
+
+| Set | Touched pages | Change | Expected from the separate tests | Untouched pages | Change |
+|---|---|---|---|---|---|
+| Development half | 36 | +0.64 | +0.635 | 208 | +0.00 |
+| Held-out | 21 | +0.14 | +0.138 | 154 | +0.00 |
+| Originals | 6 | -0.01 | -0.007 | 79 | +0.00 |
+| DocParsingBench | 32 | +0.10 | +0.098 | 347 | -0.08 |
+| ParseBench | 10 | +1.64 | +1.644 | 451 | +0.02 |
+
+At Benchmars' page counts: touched +2.74, machines -0.06. The separate
+tests added up to +2.73. Page times are not compared: r14 ran on
+NakaNino. The gate's own cost on the Mac is in "Figures on pages Indra
+reads alone" (+8.3% in all).
