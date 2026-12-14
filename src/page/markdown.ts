@@ -2,7 +2,7 @@
 // hold merged cells; inline math is `$...$` and display math `$$...$$`.
 
 import { repairMarkdownText } from "./text-repairs.ts";
-import type { Block, Line, TextRole } from "./types.ts";
+import type { Block, FigureBlock, Line, TextBlock, TextRole } from "./types.ts";
 
 const MARKDOWN_SPECIAL = /[\\`*_$]/g;
 /**
@@ -126,6 +126,27 @@ function fenced(code: string): string {
 export function leftOutOfMarkdown(block: Block): boolean {
   if (block.kind === "text") return block.role === "furniture" || block.role === "unread-formula";
   return block.kind === "figure" && !block.textIsContent;
+}
+
+/** A letter or digit: Markdown without one prints no words. */
+const ANY_WORD = /[\p{L}\p{N}]/u;
+
+/**
+ * The page's Markdown, or, when it holds no words, the text of the headers,
+ * footers and figures left out of it. A cover or a blank chapter page can
+ * hold nothing but such text, and printing nothing is never the right reading
+ * of a page with text on it. An unread formula stays out: its raw line text is
+ * not a reading. On saved pages: +1.68 page-points on 2 ParseBench pages and no
+ * page changed in the other four sets; extending it to pages with fewer than 5
+ * words cost DocParsingBench -0.96 (bench/RESULTS.md, "Pages that print nothing").
+ */
+export function withHeldBackText(markdown: string, blocks: readonly Block[]): string {
+  if (ANY_WORD.test(markdown)) return markdown;
+  return blocks
+    .filter((b): b is TextBlock | FigureBlock => (b.kind === "text" && b.role === "furniture") || (b.kind === "figure" && !b.textIsContent))
+    .map((b) => joinWrapped(b.lines.map(lineMarkdown)))
+    .filter((t) => t !== "")
+    .join("\n\n");
 }
 
 function blockMarkdown(block: Block): string {

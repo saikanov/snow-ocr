@@ -2478,3 +2478,40 @@ same `r14-pb`:
 Both engines stop near 0.82 on these scans, and no recognizer in
 ppu-paddle-ocr does better than v6-small. The scan gap is a limit of the
 engines available, not of the route or the model choice.
+
+## 2026-12-14, where scan words go, and pages that print nothing (adopted)
+
+The word errors of 1.1.0 (`r14-pb`) split by kind
+(`scratchpad/scan/err-kinds.ts`, `missing-where.ts`; a missing reference
+word with an extra output word within a quarter of its letters counts as a
+misread):
+
+| ParseBench pages | Reference words | Misread | Not printed, in no block | Not printed, held back as furniture | One-character extras (share of output) |
+|---|---|---|---|---|---|
+| Scans (112) | 44,468 | 3.0% | 13.8% (includes the misreads) | 1.7% | 7.9% |
+| Handwriting (12) | 1,427 | 11.1% | 37.9% | 0.5% | 14.4% |
+| Simple text (170) | 69,162 | 0.3% | 1.8% | 1.9% | 5.1% |
+| Several columns (100) | 61,473 | | 2.9% | 1.3% | |
+
+The scan loss is mostly text that no block holds, not misread text. This
+corrects the 12-12 triage, which put it on the recognizers. The worst
+scans by unread words: `paper8col` 3,004 of 7,020, `012-25` 397 of 681,
+`lowq` 383 of 1,103, `zaposlitve` 325 of 1,888, `scanbook` 254 of 1,001.
+
+The local image `text_multicolumns__2col.jpg` is white in every pixel, so
+its 0.000 is a defect of the local copy, not of the reader.
+
+Pages that print nothing: covers and blank chapter pages whose only text
+is headers, footers or figure text printed no words (`ikea`, `blank`).
+Now such a page prints that text (`withHeldBackText`, src/page/markdown.ts).
+Simulated on the saved pages of all five sets by the number of words the
+page prints:
+
+| Fires below | ParseBench | Development half | DocParsingBench | Held-out | Originals |
+|---|---|---|---|---|---|
+| 1 word | 2 pages, +1.684 | 0 | 0 | 0 | 0 |
+| 5 words | 3, +2.518 | 1, -0.208 | 1, -0.964 | 0 | 0 |
+| 20 words | 5, +2.687 | 4, -0.302 | 2, -1.703 | 4, -0.011 | 3, -0.517 |
+
+Adopted at 1 word only. The real reader on the Mac: `ikea` 0.000 to 0.947,
+`blank` 0.000 to 0.737; `guide` prints a page number, so it does not fire.

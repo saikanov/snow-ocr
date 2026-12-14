@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { isolateTableDollars, toMarkdown } from "./markdown.ts";
-import type { TextBlock, TextRole } from "./types.ts";
+import { isolateTableDollars, toMarkdown, withHeldBackText } from "./markdown.ts";
+import type { FigureBlock, TextBlock, TextRole } from "./types.ts";
 
 const box = { x0: 0, y0: 0, x1: 100, y1: 10 };
 const text = (role: TextRole, t: string): TextBlock => ({ kind: "text", box, role, lines: [{ segments: [{ kind: "text", text: t, box }] }] });
@@ -8,6 +8,28 @@ const text = (role: TextRole, t: string): TextBlock => ({ kind: "text", box, rol
 test("headers, footers and an unread formula stay out of the Markdown", () => {
   const md = toMarkdown([text("furniture", "Annual Report 2024"), text("paragraph", "Body text."), text("unread-formula", "x2+y2"), text("furniture", "Page 3")]);
   expect(md).toBe("Body text.");
+});
+
+const figure = (t: string): FigureBlock => ({ kind: "figure", box, textIsContent: false, lines: [{ segments: [{ kind: "text", text: t, box }] }] });
+
+test("a page that prints no words prints the headers, footers and figure text it held back", () => {
+  const blocks = [text("furniture", "Everyday IKEA"), figure("PH134503"), text("furniture", "Extra images")];
+  expect(withHeldBackText(toMarkdown(blocks), blocks)).toBe("Everyday IKEA\n\nPH134503\n\nExtra images");
+});
+
+test("a page with body text keeps its headers and figure text out", () => {
+  const blocks = [text("furniture", "Annual Report 2024"), text("paragraph", "Body text."), figure("Chart label")];
+  expect(withHeldBackText(toMarkdown(blocks), blocks)).toBe("Body text.");
+});
+
+test("a page whose markdown holds only punctuation counts as printing no words", () => {
+  const blocks = [text("furniture", "Chapter 3. Installation")];
+  expect(withHeldBackText("---", blocks)).toBe("Chapter 3. Installation");
+});
+
+test("an unread formula is not printed on an otherwise empty page", () => {
+  const blocks = [text("unread-formula", "x2+y2")];
+  expect(withHeldBackText(toMarkdown(blocks), blocks)).toBe("");
 });
 
 const table = (cells: string) => `<table><tr>${cells}</tr></table>`;

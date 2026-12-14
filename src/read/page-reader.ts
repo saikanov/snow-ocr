@@ -14,7 +14,7 @@ import { turnedByIndra, turnedIfSideways } from "./sideways.ts";
 import { rereadSparseBlocks } from "./sparse-block.ts";
 import type { EngineSession, GpuProvider } from "../engines/session.ts";
 import { fusePage } from "../fusion/fuse-page.ts";
-import { tidyIndraMarkdown, toMarkdown } from "../page/markdown.ts";
+import { tidyIndraMarkdown, toMarkdown, withHeldBackText } from "../page/markdown.ts";
 import { scaledBlocks } from "../page/scale-blocks.ts";
 import type { Block, Page } from "../page/types.ts";
 
@@ -116,7 +116,8 @@ export async function readPage(e: Engines, input: Canvas, paddleResult?: Documen
     indra = await e.indra.convert(canvas as never, { detLongSide });
     timings.indraDense = since(t);
   }
-  const page = await readUpright(e, canvas, indra, paddleResult, tilt, t0, timings, detLongSide, turned !== null);
+  const read = await readUpright(e, canvas, indra, paddleResult, tilt, t0, timings, detLongSide, turned !== null);
+  const page = { ...read, markdown: withHeldBackText(read.markdown, read.blocks) };
   return quarter ? { ...page, rotation: (page.rotation + quarter) % 360 } : page;
 }
 
