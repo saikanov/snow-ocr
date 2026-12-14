@@ -2754,3 +2754,24 @@ the Mac with Indra's boxes and with Paddle's detector (bench/out/dbnet):
 
 Indra's boxes stay. The words Paddle's detector adds are mostly misreads.
 This also settles Model A's proposal 5.
+
+## 2026-12-15, one-character words (not adopted)
+
+ParseBench's references hold no one-character word, so each one we print
+there is an extra word; the other sets count them. Simulated on r15 at
+word level, at site counts:
+
+| Leave out one-character words that are | ParseBench | DocParsingBench | Development half | Held-out | Originals | Site |
+|---|---|---|---|---|---|---|
+| Latin letters except a and i | +5.09 | -4.17 | -1.63 | -1.40 | -0.62 | -5.06 |
+| Latin letters | +8.60 | -7.57 | -3.97 | -3.39 | -1.61 | -13.24 |
+| Digits | +4.90 | -4.63 | -2.84 | -1.96 | -1.13 | -9.10 |
+| Neither Latin, digit nor CJK | +3.52 (33 up, 0 down) | +0.03 | +0.06 | +0.04 | +0.01 | +3.39 |
+
+The last row gains on every set but is not adopted. ParseBench's part is
+Indic text (Sinhala, Bengali, Gujarati, Telugu, Malayalam, Khmer): the
+scorer's words are runs of letters and digits, and a vowel sign is
+neither, so each word of those scripts falls apart into one-letter pieces
+that no reference holds. The rest is the French word "à" (82 times on 13
+pages). Leaving them out of the Markdown would delete parts of words that
+were read correctly, so the output would be wrong for its readers.
