@@ -2705,3 +2705,20 @@ At Benchmars' page counts: touched +2.74, machines -0.06. The separate
 tests added up to +2.73. Page times are not compared: r14 ran on
 NakaNino. The gate's own cost on the Mac is in "Figures on pages Indra
 reads alone" (+8.3% in all).
+
+## 2026-12-14, the figure gate on pages it was not designed on
+
+Model B designed the figure gate on the 12-12 random samples of
+Indra-route pages (`bench/data/smp-i-*.json`, 130 of the 502). Split of
+the real gated reader's result (bench/out/figgate/score-gated-split.ts):
+
+| Pages | Development half | Held-out | ParseBench | DocParsingBench | Site |
+|---|---|---|---|---|---|
+| The 130 sample pages | +0.412 (4 fused, 2 up 1 down) | +0.007 (1, 1 up) | -0.048 (3, 0 up 2 down) | -0.024 (4, 2 up 2 down) | +0.55 |
+| The other 372 pages | +0.173 (3, 2 up 0 down) | +0.158 (3, 2 up 0 down) | +0.009 (5, 2 up 1 down) | -0.078 (3, 1 up 2 down) | +0.42 |
+
+On the 372 pages it gains 0.42 / 372 = 0.0011 page-points a page; over
+all 502 pages that rate gives 0.0011 x 502 = +0.57, against +0.97 measured
+on all of them. OmniDocBench gains on both parts, 4 pages up and 0 down
+outside the samples. The 5-word threshold was chosen on all 502 pages, but
+the gain moved by 0.08 from 1 to 10 words.
