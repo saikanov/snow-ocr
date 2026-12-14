@@ -27,3 +27,10 @@ Received from the user. Answer to the prompt in the session scratchpad
   measured the same removal (confirmed by Model B: F1 0.691 as scored, 0.883
   with dollar signs neutral). Tile scores on this page show where the `$`
   signs fall, not what detection reads.
+- Proposal 6 (relative confidence) rejected: -0.26 on 64 scans, 0 with
+  the floor kept (bench/RESULTS.md, 2026-12-15).
+- Proposal 3 (one-character noise filter): Model B measured that leaving
+  one-character words out costs 24.3 page-points on the other four sets.
+- Proposal 4 (contrast) rejected: -0.09 to -1.50 on 20 scans.
+- Proposal 1 (orphan line recovery) rejected on fused and straightened
+  pages: +0.05 and +0.026, controls -0.04.

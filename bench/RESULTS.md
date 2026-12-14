@@ -2722,3 +2722,19 @@ all 502 pages that rate gives 0.0011 x 502 = +0.57, against +0.97 measured
 on all of them. OmniDocBench gains on both parts, 4 pages up and 0 down
 outside the samples. The 5-word threshold was chosen on all 502 pages, but
 the gain moved by 0.08 from 1 to 10 words.
+
+## 2026-12-15, relative confidence in fusion (rejected)
+
+Model A's proposal 6: a line of one segment takes Indra's reading when
+Indra is more sure of it than Paddle, not only when Paddle is under the
+0.9 floor. Model B's 184 fused pages (64 ParseBench scans and handwriting,
+120 controls), each read with three rules on the Mac (bench/out/conf),
+against the floor:
+
+| Rule | Scans | ParseBench controls | DocParsingBench | Development half | Held-out |
+|---|---|---|---|---|---|
+| Paddle under Indra's confidence | -0.260 (6 up, 12 down) | 0 | +0.007 | -0.009 | -0.009 |
+| Floor, or Paddle 0.05 under Indra | +0.001 | 0 | 0 | 0 | 0 |
+
+The floor stays. Paddle's and Indra's confidences are not on one scale:
+Indra is often sure of a wrong reading on a degraded scan.
