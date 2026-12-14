@@ -2465,3 +2465,16 @@ recognizer. The largest losses are on scans (`cert_of_assistanvce` -0.097,
 `skewmac` -0.076, `skew` -0.073). Together with the detector sizes
 (2026-12-12), neither a larger Paddle recognizer nor a larger Indra
 detector input closes the scan gap.
+
+Two more reads of the 64 fused scan and handwriting pages, against the
+same `r14-pb`:
+
+| Reader | Scans (52) | Sum | Handwriting (12) | Sum |
+|---|---|---|---|---|
+| 1.1.0 (v6-small recognizer, fused) | 0.8168 | | 0.4800 | |
+| Indra alone (quick mode) | 0.8174 | +0.034 (17 up, 10 down) | 0.4561 | -0.287 |
+| English-only recognizer (`v5-en-mobile` model and dictionary) | 0.7996 | -0.891 (4 up, 17 down) | 0.4453 | -0.416 |
+
+Both engines stop near 0.82 on these scans, and no recognizer in
+ppu-paddle-ocr does better than v6-small. The scan gap is a limit of the
+engines available, not of the route or the model choice.
