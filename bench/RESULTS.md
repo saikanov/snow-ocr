@@ -2445,3 +2445,23 @@ not committed): on the 130 photos the mean F1 falls from 0.8512 to 0.5835
 112 read as well without flattening; skipping those 9 would save 13 s of
 905 s (1.4%). A missed photo costs about 0.34. A rule that skips
 flattening is not worth it, and the bend signal pass was stopped.
+
+## 2026-12-14, v6-medium recognizer on scans and handwriting (rejected)
+
+The ParseBench scans (`text_ocr`, 112 pages) and handwriting (12 pages)
+read on the Mac with Paddle's v6-medium recognition model in place of
+v6-small (detection model and dictionary unchanged), against 1.1.0 on
+NakaNino (`r14-pb`):
+
+| Pages | Route | Pages | F1, v6-small | F1, v6-medium | Sum | Pages changed |
+|---|---|---|---|---|---|---|
+| Scans | fusion | 52 | 0.8168 | 0.8066 | -0.526 | 34 |
+| Scans | Indra alone | 60 | 0.9176 | 0.9176 | 0.000 | 0 |
+| Handwriting | fusion | 12 | 0.4800 | 0.4871 | +0.085 | 11 |
+
+Net -0.44 page-points. The 60 Indra-route pages did not change, so the
+machine adds no difference here and the 45 changed pages come from the
+recognizer. The largest losses are on scans (`cert_of_assistanvce` -0.097,
+`skewmac` -0.076, `skew` -0.073). Together with the detector sizes
+(2026-12-12), neither a larger Paddle recognizer nor a larger Indra
+detector input closes the scan gap.
