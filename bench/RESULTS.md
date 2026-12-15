@@ -2825,7 +2825,39 @@ On these 40 pages, `main` (fc1f1d1) on the PNG renders scores an F1 sum of
 counts (-0.022 x 420 / 40). On the JPEG renders the same code scored 36.125,
 and `reso` alone fell from 0.619 to 0.208 because the JPEG render reads one
 `$` as `S`. Every ParseBench comparison before this date used the JPEG
-renders, so the ParseBench gains in the projection (0.9354) are not
-confirmed for the site's images. Forty pages are too few to measure the
-whole set: the full 461-page runs of `main` and 1.0.0 on the PNG renders
-settle it.
+renders. The full runs below show that the render changes both versions by
+about the same amount, so the ParseBench change in the projection stands.
+
+### All 461 ParseBench pages, both renders
+
+`main` (fc1f1d1) and 1.0.0 (worktree at v1.0.0) on every local ParseBench
+page, F1 summed over pages; site page-points are x 420 / 461. Saved runs:
+`bench/out/nn/png-pb`, `v100-png-pb`, `r15-pb` (JPEG), `v100-jpg-pb`.
+
+| | PNG renders (the site's) | JPEG renders (used until now) |
+|---|---|---|
+| `main` - 1.0.0, all pages | +3.599 (site +3.28), 57 up 32 down | +3.510 (site +3.20), 56 up 35 down |
+| The 90 pages of this session's tuning samples | +0.10 | +0.11 |
+| The 371 other pages | +3.18 | +3.09 |
+| The site's 40 sample pages | -0.02 | -0.02 |
+| The 72 pages that RESULTS.md or the reviews name | +3.06 (0.047 a page) | +3.11 |
+| The 389 pages never named | +0.22 (0.0006 a page) | +0.09 |
+
+PNG against JPEG, same version: 1.0.0 +0.38, `main` +0.46. The render moves
+the absolute ParseBench score by about 0.4 page-points for both versions,
+and the change between versions by +0.08. The projection adds the change
+between versions to the site's own 1.0.0 score, so it stays within 0.1
+page-points.
+
+Most of the gain is on pages that earlier analyses looked at: `sparse ikea`
+0 -> 0.947, `ocr protest` 0.188 -> 0.969, `sparse blank` 0 -> 0.737,
+`ocr skewmac` 0.333 -> 0.776. The site scores the same pages from the same
+images, so these gains count there. On pages nobody looked at, the gain is
+0.0006 a page: the rules repair specific failures (empty output, dense print,
+sparse blocks) and do little elsewhere. This is the measure to use for
+documents outside the benchmark.
+
+On the Mac both first runs stopped at a page with "no page after 300 s".
+The pmset log shows the Mac in idle sleep from 08:40; the pool's timer
+counts time asleep. The same pages read in 12 to 14 s with the Mac awake
+(`caffeinate -i`). Run long benchmarks under `caffeinate -i`.
