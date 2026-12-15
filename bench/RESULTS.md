@@ -2795,3 +2795,37 @@ largest single-page losses, and their causes:
 
 None of these is a reading error the reader could fix without copying one
 benchmark's conventions at the cost of another's.
+
+## 2026-12-15, the site's ParseBench images
+
+The local ParseBench images were JPEG renders (`pdftoppm -r 200 -jpeg
+-jpegopt quality=90`). The site's images are not published, so each render
+below was read by raw Indra (ppu-indra-ocr 0.3.2, the site's "Indra OCR
+1.2") on the site's 40 ParseBench sample pages and compared with the site's
+published Indra text.
+
+| Render of page 1 | Published Indra text reproduced |
+|---|---|
+| `pdftoppm -r 200 -png` | 40 of 40 |
+| `pdftoppm -r 200 -jpeg -jpegopt quality=90` (used until now) | 18 |
+| `pdftoppm -r 150 -jpeg` | 9 |
+| `pdftoppm -r 300 -jpeg` | 6 |
+| `mutool draw -r 200` (PNG) | 6 |
+| `pdftoppm -r 144 -jpeg`, `pdftocairo -r 200 -jpeg` | 4 |
+| The page's embedded image (18 pages have one) | 0 of 12 readable |
+
+snow-ocr 1.0.0 (tag v1.0.0, a worktree with its own lockfile) on the PNG
+renders gives the published snow-ocr Markdown on 40 of 40 pages. The site's
+ParseBench images are therefore `pdftoppm -r 200 -png` renders (high
+confidence). `bench/make-page-sets.ts` now writes PNG renders to
+bench/data/img-pb-png, and every ParseBench set file names `.png` images.
+
+On these 40 pages, `main` (fc1f1d1) on the PNG renders scores an F1 sum of
+36.476, against 36.498 for 1.0.0: -0.022, or -0.23 page-points at site
+counts (-0.022 x 420 / 40). On the JPEG renders the same code scored 36.125,
+and `reso` alone fell from 0.619 to 0.208 because the JPEG render reads one
+`$` as `S`. Every ParseBench comparison before this date used the JPEG
+renders, so the ParseBench gains in the projection (0.9354) are not
+confirmed for the site's images. Forty pages are too few to measure the
+whole set: the full 461-page runs of `main` and 1.0.0 on the PNG renders
+settle it.

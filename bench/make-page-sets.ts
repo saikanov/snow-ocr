@@ -18,9 +18,12 @@
 //             the Latin script, 467 of 506. The reference is the page's
 //             bag_of_word rule, as Benchmars uses it (equal on its sample
 //             pages). Benchmars keeps 420 by a language test it does not
-//             publish. Images: page 1 rendered at 200 dpi with
-//             `pdftoppm -r 200 -jpeg -jpegopt quality=90 -singlefile -f 1 -l 1`
-//             into bench/data/img-parsebench.
+//             publish. Images: page 1 rendered at 200 dpi as PNG with
+//             `pdftoppm -r 200 -png -singlefile -f 1 -l 1` into
+//             bench/data/img-pb-png. This render gives the site's published
+//             Indra output on all 40 of its ParseBench sample pages; the JPEG
+//             render used before 2026-12-15 (bench/data/img-parsebench) gives
+//             it on 18 (bench/RESULTS.md, "The site's ParseBench images").
 //   docparsingbench  bench/data/docparsingbench.en.json: DocParsingBench
 //             pages (SoMarkAI/DocParsingBench) whose Markdown has no CJK
 //             character. The reference is the Markdown without its HTML
@@ -164,7 +167,7 @@ async function parsebench(): Promise<void> {
     if (Object.keys(bag).some((w) => NON_LATIN.test(w))) continue;
     const name = stem(r.pdf);
     const reference = Object.entries(bag).flatMap(([w, n]) => Array(n).fill(w)).join(" ");
-    items.push({ id: `pb__${name}`, input: { src: `${name}.jpg` }, tags: { source: `pb:${name.split("__")[0]}`, layout: "" }, reference, reference_extra: "", outputs: {} });
+    items.push({ id: `pb__${name}`, input: { src: `${name}.png` }, tags: { source: `pb:${name.split("__")[0]}`, layout: "" }, reference, reference_extra: "", outputs: {} });
   }
   console.log(`parsebench: ${items.length} pages`);
   await write("parsebench.en.json", items);
