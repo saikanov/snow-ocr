@@ -7,11 +7,12 @@ import { fork, type ChildProcess } from "node:child_process";
 import type { GpuInfo } from "../device/profile.ts";
 import type { FileKind, FromWorker, PoolConfig, Task, TaskResult, ToWorker, WorkerConfig } from "./messages.ts";
 import { jobTransition, workerTransition, type JobState, type WorkerState } from "./states.ts";
+import { AwakeDeadline } from "./awake-deadline.ts";
 
 /** A worker with nothing to do for this long is stopped, so an idle pool holds no models in memory. */
 const IDLE_STOP_MS = 30_000;
 /**
- * Longest wait for a worker's next page before it is killed and the job fails.
+ * Longest wait, in time awake, for a worker's next page before it is killed and the job fails.
  * The slowest benchmark page took 44 s on an Apple M1, so this leaves room
  * for slower machines without letting a stuck page hold a worker forever.
  */
@@ -21,7 +22,7 @@ const MAX_ATTEMPTS = 2;
 /** Workers in a row that may die before they are ready; then the waiting jobs fail instead of respawning forever. */
 const MAX_FAILED_STARTS = 3;
 /**
- * Longest wait for a new worker to load its models and report ready, before
+ * Longest wait, in time awake, for a new worker to load its models and report ready, before
  * it is killed and counts as a failed start. A first run downloads the models
  * (about 250 MB in document mode), so this allows a slow connection; a worker
  * that never reports ready had held a NakaNino run for 25 minutes.
@@ -57,8 +58,8 @@ type Worker = {
   gpu: boolean;
   job: Job | null;
   idleTimer?: ReturnType<typeof setTimeout>;
-  pageTimer?: ReturnType<typeof setTimeout>;
-  startTimer?: ReturnType<typeof setTimeout>;
+  pageTimer?: AwakeDeadline;
+  startTimer?: AwakeDeadline;
 };
 
 /** GPU slots of a pool: how many workers may put their fixed-shape models on the GPU at once. */
@@ -141,11 +142,11 @@ export class WorkerPool {
   }
 
   private armPageTimer(w: Worker): void {
-    clearTimeout(w.pageTimer);
-    w.pageTimer = setTimeout(() => {
+    w.pageTimer?.stop();
+    w.pageTimer = new AwakeDeadline(PAGE_TIMEOUT_MS, () => {
       if (w.job) w.job.failure = `no page after ${PAGE_TIMEOUT_MS / 1000} s; the worker was stopped`;
       w.proc.kill("SIGKILL");
-    }, PAGE_TIMEOUT_MS);
+    });
   }
 
   private spawn(): void {
@@ -158,7 +159,7 @@ export class WorkerPool {
       stdio: ["ignore", 2, 2, "ipc"],
     });
     const w: Worker = { proc, state: "spawning", gpu, job: null };
-    w.startTimer = setTimeout(() => proc.kill(), this.startTimeoutMs);
+    w.startTimer = new AwakeDeadline(this.startTimeoutMs, () => proc.kill());
     this.workers.add(w);
     proc.on("message", (m: FromWorker) => this.onMessage(w, m));
     proc.on("exit", () => this.onExit(w));
@@ -167,7 +168,7 @@ export class WorkerPool {
   private onMessage(w: Worker, m: FromWorker): void {
     switch (m.type) {
       case "ready":
-        clearTimeout(w.startTimer);
+        w.startTimer?.stop();
         this.failedStarts = 0;
         w.state = workerTransition(w.state, "ready");
         this.idle(w);
@@ -184,7 +185,7 @@ export class WorkerPool {
       case "job-done":
       case "job-failed": {
         const job = w.job;
-        clearTimeout(w.pageTimer);
+        w.pageTimer?.stop();
         w.job = null;
         w.state = workerTransition(w.state, "ready");
         if (job && job.state === "running") {
@@ -199,8 +200,8 @@ export class WorkerPool {
 
   private onExit(w: Worker): void {
     clearTimeout(w.idleTimer);
-    clearTimeout(w.pageTimer);
-    clearTimeout(w.startTimer);
+    w.pageTimer?.stop();
+    w.startTimer?.stop();
     if (w.state === "spawning" && ++this.failedStarts >= MAX_FAILED_STARTS) {
       this.failedStarts = 0;
       for (const job of this.queue.filter((j) => j.state === "queued")) {
