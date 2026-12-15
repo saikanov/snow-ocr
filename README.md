@@ -22,17 +22,19 @@ Word F1 on the [Benchmars](https://benchmars.devoutsys.com/) OCR set, as the sit
 
 The site has not read this version. The table below is our measurement on the pages we hold, with the site's scoring rules: a document read on the CPU of a 6-core laptop, 5 workers of 2 threads. [bench/README.md](bench/README.md) tells how we measured, and [bench/RESULTS.md](bench/RESULTS.md) has every run.
 
-| Set | snow-ocr 1.0.0 | This version | Pages per minute, this version |
+| Set | snow-ocr 1.0.0 | 1.1.0 | This version (1.2.0) |
 |---|---|---|---|
-| 85 OmniDocBench pages of the first Benchmars set | 0.9608 | 0.9623 | 37 |
-| 175 other OmniDocBench pages | 0.9418 | 0.9556 | 39 |
-| 244 more OmniDocBench pages | 0.9405 | 0.9444 | 38 |
-| 379 English DocParsingBench pages | 0.9044 | 0.9363 | 46 |
-| 461 ParseBench text pages, Latin script | 0.8785 | 0.8813 | 80 |
-| 130 DocUNet document photos (cropped to the page), against an earlier version's reading of the flat scans | 0.8547 | 0.8512 | 37 |
-| The same photos taken sideways (126 portrait photos turned a quarter) | 0.8358 | 0.8480 | 28 |
+| 85 OmniDocBench pages of the first Benchmars set | 0.9608 | 0.9623 | 0.9622 |
+| 175 other OmniDocBench pages | 0.9418 | 0.9556 | 0.9564 |
+| 244 more OmniDocBench pages | 0.9405 | 0.9444 | 0.9470 |
+| 379 English DocParsingBench pages | 0.9044 | 0.9363 | 0.9364 |
+| 461 ParseBench text pages, Latin script, rendered as the site renders them | 0.8792 | not read | 0.8870 |
+| 130 DocUNet document photos (cropped to the page), against an earlier version's reading of the flat scans | 0.8547 | 0.8512 | not read |
+| The same photos taken sideways (126 portrait photos turned a quarter) | 0.8358 | 0.8480 | not read |
 
-The rules of this version were tuned on the first five sets, the 244 pages excepted: they were read for the first time with this version, and one rule (a page that lies a quarter turn) was found on them. 245 more OmniDocBench pages stay unread as a last test. The ParseBench figure is from before the last rule of this version (a text block with few lines in it is read again); that rule gained 0.48 page-points on those pages, about +0.001. Quick mode reads the DocParsingBench pages at 0.8925 and the ParseBench pages at 0.8821, at 2 to 3 times the pages per minute.
+1.1.0 read 37 to 46 pages per minute on the OmniDocBench and DocParsingBench sets, 80 on ParseBench and 28 to 37 on the photos. This version reads about 8% fewer pages per minute (an estimate, not a run on that laptop): the pages Indra reads alone, 15.6% of the reading time, take 53% longer, because Paddle's layout checks them for chart text (0.156 x 0.53 = 0.083).
+
+The rules of 1.1.0 and this version were tuned on the first five sets; the first 244 pages were read for the first time with 1.1.0. 245 more OmniDocBench pages stay unread as a last test. On the ParseBench pages, most of the gain over 1.0.0 is on the 72 pages that our analyses looked at; on the other 389 it is 0.0006 a page. The ParseBench images are 200 dpi PNG renders, which give the site's published output for 1.0.0 on all 40 of its sample pages; until 1.1.0 we read JPEG renders, on which 1.1.0 scored 0.8823 and this version 0.8860. Quick mode reads the DocParsingBench pages at 0.8925 and the ParseBench pages at 0.8821 (both 1.1.0, JPEG renders), at 2 to 3 times the pages per minute.
 
 Text lines (`ocr`, `recognize`): word F1 of each page's lines, against the same references. Text lines have no layout, tables or math, so they score lower than a document read of the same pages.
 
